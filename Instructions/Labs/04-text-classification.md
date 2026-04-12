@@ -1,10 +1,13 @@
 ---
 lab:
-    title: 'Custom text classification'
+    title: 'Custom text classification  (deprecated)'
     description: "Apply custom classifications to text input using Azure AI Language."
+    islab: false
 ---
 
-# Custom text classification
+# Custom text classification (deprecated)
+
+> **Note**: This exercise is deprecated. Consider reviewing the QuickStart tutorial at <https://learn.microsoft.com/azure/ai-services/language-service/custom-text-classification/quickstart>.
 
 Azure AI Language provides several NLP capabilities, including the key phrase identification, text summarization, and sentiment analysis. The Language service also provides custom features like custom question answering and custom text classification.
 
@@ -50,7 +53,7 @@ If you don't already have one in your subscription, you'll need to provision an 
 
 1. Select **Review + create,** then select **Create** to provision the resource.
 1. Wait for deployment to complete, and then go to the resource group.
-1. Find the storage account you created, select it, and verify the _Account kind_ is **StorageV2**. If it's v1, upgrade your storage account kind on that resource page.
+1. Find the storage account you created, select it, and verify the *Account kind* is **StorageV2**. If it's v1, upgrade your storage account kind on that resource page.
 
 ## Configure role-based access for your user
 
@@ -76,6 +79,8 @@ Once you've created the Azure AI Language service and storage account, you'll ne
 1. Select **Containers** in the left menu, located below **Data storage**. On the screen that appears, select **+ Container**. Give the container the name `articles`, and set **Anonymous access level** to **Container (anonymous read access for containers and blobs)**.
 
     > **NOTE**: When you configure a storage account for a real solution, be careful to assign the appropriate access level. To learn more about each access level, see the [Azure Storage documentation](https://learn.microsoft.com/azure/storage/blobs/anonymous-read-access-configure).
+
+    > **ADDITIONAL NOTE**: If the Anonymous access level option appears unavailable or cannot be changed, refresh the page and check again. Sometimes the portal needs to reload after recent security or configuration updates before the option becomes available.
 
 1. After you've created the container, select it then select the **Upload** button. Select **Browse for files** to browse for the sample articles you downloaded. Then select **Upload**.
 
@@ -221,9 +226,9 @@ To test the custom text classification capabilities of the Azure AI Language ser
 1. Create a Python virtual environment and install the Azure AI Language Text Analytics SDK package and other required packages by running the following command:
 
     ```
-   python -m venv labenv
-   ./labenv/bin/Activate.ps1
-   pip install -r requirements.txt azure-ai-textanalytics==5.3.0
+   python -m venv labenv;
+    ./labenv/bin/Activate.ps1;
+    pip install -r requirements.txt azure-ai-textanalytics==5.3.0
     ```
 
 1. Enter the following command to edit the application configuration file:

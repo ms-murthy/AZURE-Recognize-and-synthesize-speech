@@ -6,12 +6,15 @@ import os
 
 def main():
     try:
+        # Clear the console
+        os.system('cls' if os.name == 'nt' else 'clear')
+
         # Get Configuration Settings
         load_dotenv()
-        ai_endpoint = os.getenv('AI_SERVICE_ENDPOINT')
-        ai_key = os.getenv('AI_SERVICE_KEY')
+        foundry_endpoint = os.getenv('FOUNDRY_ENDPOINT')
 
-        # Create client using endpoint and key
+
+        # Create client using endpoint
 
 
         # Analyze each text file in the reviews folder
@@ -25,16 +28,12 @@ def main():
             # Get language
 
 
-            # Get sentiment
-
-
-            # Get key phrases
-
 
             # Get entities
 
 
-            # Get linked entities
+
+            # Get PII
 
 
 
