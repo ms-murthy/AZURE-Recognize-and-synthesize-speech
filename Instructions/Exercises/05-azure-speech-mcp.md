@@ -5,15 +5,16 @@ lab:
     duration: 30
     level: 300
     islab: true
+    status: 'released'
 ---
 
 # Use Azure Speech in an agent
 
-**Azure Speech in Foundry Tools** provides an MCP server that you can use to enable and agent to call its speech recognition and synthesis capabilities.
+**Azure Speech in Foundry Tools** provides an MCP server that you can use to enable an agent to call its speech recognition and synthesis capabilities.
 
 In this exercise, you'll configure the Azure Speech in Foundry Tools MCP server, and connect it to an agent.
 
-The code used in this exercise is based on the Foundry Tools SDK for Python. You can develop similar solutions using the SDKs for Microsoft .NET, JavaScript, and Java. Refer to [Microsoft Foundry SDK client libraries](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/sdk-overview) for details.
+The code used in this exercise is based on the Microsoft Foundry SDK for Python. You can develop similar solutions using the SDKs for Microsoft .NET, JavaScript, and Java. Refer to [Microsoft Foundry SDK client libraries](https://learn.microsoft.com/azure/ai-foundry/how-to/develop/sdk-overview) for details.
 
 This exercise takes approximately **30** minutes.
 
@@ -78,6 +79,8 @@ Microsoft Foundry uses projects to organize models, resources, data, and other a
     - **Resource group**: *Create or select a resource group*
     - **Region**: Select any available region
 
+    > **Note**: Use a recommended Microsoft Foundry region. Model availability may vary by region.
+
     > **TIP**: Remember (or make a note of) the Foundry resource name - you're going to need it later!
 
 1. Wait for your project to be created.
@@ -93,11 +96,11 @@ Now that you have a Foundry project, you can create an agent.
 
      When ready, your agent opens in the agent playground.
 
-1. In the model drop-down list, ensure that a **gpt-4.1** model has been deployed and selected for your agent.
+1. In the model drop-down list, ensure that a **gpt-5** model has been deployed and selected for your agent.
 1. Assign your agent the following **Instructions**:
 
     ```
-   You are an AI agent that uses the Azure AI Speech tool to transcribe and generates speech.
+    You are an AI agent that uses the Azure AI Speech tool to transcribe and generate speech.
     ```
 
 1. Use the **Save** button to save the changes.
@@ -114,13 +117,16 @@ Now that you have a Foundry project, you can create an agent.
 Foundry includes an MCP server for Azure Speech in Foundry Tools, which you can connect to your project and use in your agent.
 
 1. In the navigation pane on the left, select the **Tools** page.
-1. Connect a tool; selecting **Azure Speech in Foundry Tools** in the **Catalog** and specifying the following configuration
-    - **Foundry resource name**: *Enter the name of your Foundry resource (for example, `{project_name}-resource)`*
-    - **Authentication**: Key-based
-    - **Bearer** (**Ocp-Apim-Subscription-Key**): *The key for your Foundry project*
+1. On the **Tools** tab, connect a tool; selecting **Azure Speech MCP Server** in the **Catalog** and connecting it to an endpoint. specifying the following configuration
+    - **Name**: *A unique name for your tool.*
+    - **Remote MCP Server endpoint**: `https://{foundry-resource-name}.cognitiveservices.azure.com/speech/mcp?api-version=2025-11-15-preview`
+    - **Parameters**: foundry-resource-name: *Your foundry resource name*
+    - **Authentication**: Key-based:
+    - **Ocp-Apim-Subscription-Key**: *API Key for your Foundry project*
+
     - **X-Blob-Container-Url**: *The SAS URL for your storage container*
 
-    > **Note**: If key-based authentication is disabled by a policy in your Azure subscription, you can use Entra ID authentication to connect the agent to the Azure Language service.
+    > **Note**: If key-based authentication is disabled by a policy in your Azure subscription, you can use Entra ID authentication to connect the agent to the Azure Speech service.
 
 1. Wait for the MCP tool connection to be created, and then view its details page.
 1. On the details page for the Azure Speech in Foundry Tools connection, select **Use in an agent**, and then select the **Speech-Agent** agent you created previously.
@@ -138,6 +144,7 @@ Now let's test the agent's ability to use the tool you connected.
     ```
 
 1. When prompted, approve use of the Azure Speech tool by selecting **Always approve all Azure Speech MCP Server tools**.
+
 1. Review the response, which should include a link to the generated audio file. Then click the link to hear the synthesized speech.
 1. Enter the following prompt:
 
@@ -146,6 +153,8 @@ Now let's test the agent's ability to use the tool you connected.
     ```
 
 1. If prompted, approve use of the Azure Speech tool by selecting **Always approve all Azure Speech MCP Server tools**.
+
+    > **Note**: If a transient error occurs while calling the tool, refresh the page and retry the same prompt.
 1. Review the output, which should be a transcription of the audio file.
 
 ## Create a client application
@@ -173,7 +182,7 @@ Now that you have a working agent, you can create a client application that uses
 
     > **Tip**: If you prefer to use the terminal, you can create your **Venv** environment with `python -m venv labenv`, then activate it with `\labenv\Scripts\activate`.
 
-1. In the **Explorer** pane, right-click the **text-agent** folder containing the application files, and select **Open in integrated terminal** (or open a terminal in the **Terminal** menu and navigate to the */Labfiles/05-speech-tool/Python/speech-client* folder.)
+1. In the **Explorer** pane, right-click the **speech-client** folder containing the application files, and select **Open in integrated terminal** (or open a terminal in the **Terminal** menu and navigate to the */Labfiles/05-speech-tool/Python/speech-client* folder.)
 
     > **Note**: Opening the terminal in Visual Studio Code will automatically activate the Python environment. You may need to enable running scripts on your system.
 
@@ -184,7 +193,7 @@ Now that you have a working agent, you can create a client application that uses
     pip install -r requirements.txt
     ```
 
-1. In the **Explorer** pane, in the **speech-client** folder, select the **.env** file to open it. Then update the configuration values to include your project **endpoint** (from the project home page in Foundry Portal)and the name of your agent (which should be **Speech-Agent** - note that this name is case-sensitive).
+1. In the **Explorer** pane, in the **speech-client** folder, select the **.env** file to open it. Then update the configuration values to include your project **endpoint** (from the project home page in Foundry Portal) and the name of your agent (which should be **speech-agent** - note that this name is case-sensitive).
 1. Save the modified configuration file.
 
 ### Implement application code
@@ -202,7 +211,7 @@ Now that you have a working agent, you can create a client application that uses
    from azure.ai.projects import AIProjectClient
     ```
 
-1. In the **main** function, note that code to load the endpoint and key from the configuration file has already been provided. Then find the comment **Get project client**, and add the following code to create a client for your Foundry project:
+1. In the **main** function, note that code to load the endpoint from the configuration file has already been provided. Then find the comment **Get project client**, and add the following code to create a client for your Foundry project:
 
     ```python
    # Get project client

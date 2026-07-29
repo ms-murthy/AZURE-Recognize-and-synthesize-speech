@@ -5,6 +5,7 @@ lab:
     duration: 30
     level: 300
     islab: true
+    status: 'released'
 ---
 
 # Recognize and synthesize speech
@@ -49,6 +50,8 @@ Microsoft Foundry uses projects to organize models, resources, data, and other a
     - **Subscription**: *Your Azure subscription*
     - **Resource group**: *Create or select a resource group*
     - **Region**: Select any available region
+
+    > **Note**: Use a recommended Microsoft Foundry region. Model availability may vary by region.
 
     > **TIP**: \* Remember the Foundry resource name - you'll need it later!
 
@@ -110,7 +113,7 @@ The initial application files you'll need to develop the voice application are p
    import azure.cognitiveservices.speech as speech_sdk
     ```
 
-1. In the **main** function, note that code to load the endpoint and key from the configuration file has already been provided. Then find the comment **Create speech_config using Entra ID authentication**, and add the following code to create a Speech Configuration object:
+1. In the **main** function, note that code to load the endpoint from the configuration file has already been provided. Then find the comment **Create speech_config using Entra ID authentication**, and add the following code to create a Speech Configuration object:
 
     ```Python
    # Create speech_config using Entra ID authentication
@@ -129,14 +132,18 @@ The initial application files you'll need to develop the voice application are p
 1. In the **record_greeting** function, find the comment **Synthesize the greeting message to an audio file**, and add the following code to synthesize speech from the text entered by the user and save it as an audio file.
 
     ```python
-   # Synthesize the greeting message to an audio file
    output_file = "greeting.wav"
    audio_config = speech_sdk.audio.AudioOutputConfig(filename=output_file)
+
    speech_config.speech_synthesis_voice_name = "en-US-Serena:DragonHDLatestNeural"
-   speech_synthesizer = speech_sdk.SpeechSynthesizer
-        (speech_config=speech_config,
-         audio_config=audio_config)
+
+   speech_synthesizer = speech_sdk.SpeechSynthesizer(
+        speech_config=speech_config,
+        audio_config=audio_config
+   )
+
    result = speech_synthesizer.speak_text_async(greeting_message).get()
+
    if result.reason == speech_sdk.ResultReason.SynthesizingAudioCompleted:
         print(f"Greeting recorded and saved to {output_file}")
         speech_synthesizer = None  # Release the synthesizer resources
@@ -176,8 +183,10 @@ The initial application files you'll need to develop the voice application are p
     ```python
    # Transcribe the audio file
    audio_config = speech_sdk.audio.AudioConfig(filename=file_path)
-   speech_recognizer = speech_sdk.SpeechRecognizer(speech_config=speech_config,
-                                                    audio_config=audio_config)
+   speech_recognizer = speech_sdk.SpeechRecognizer(
+        speech_config=speech_config,
+        audio_config=audio_config
+   )
    result = speech_recognizer.recognize_once_async().get()
    if result.reason == speech_sdk.ResultReason.RecognizedSpeech:
         print(f"Transcription: {result.text}")
