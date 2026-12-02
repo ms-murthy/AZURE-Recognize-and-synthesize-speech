@@ -1,8 +1,9 @@
 from dotenv import load_dotenv
 import os
-from playsound3 import playsound
+# from playsound3 import playsound  # playback skipped
 
 # Import namespaces
+import azure.cognitiveservices.speech as speech_sdk
 
 
 
@@ -16,9 +17,10 @@ def main():
         foundry_endpoint = os.getenv('FOUNDRY_ENDPOINT')
         foundry_key = os.getenv('FOUNDRY_KEY')
 
-        # Create speech_config using Entra ID authentication
-
-
+        # Create speech_config using key authentication
+        speech_config = speech_sdk.SpeechConfig(
+            subscription=foundry_key,
+            endpoint=foundry_endpoint)
 
         # Loop until user quits
         inputText = ""
@@ -49,8 +51,17 @@ def record_greeting(speech_config):
 
 
     # Synthesize the greeting message to an audio file
-
-
+    output_file = "greeting.wav"
+    audio_config = speech_sdk.audio.AudioOutputConfig(filename=output_file)
+    speech_config.speech_synthesis_voice_name = "en-US-Serena:DragonHDLatestNeural"
+    speech_synthesizer = speech_sdk.SpeechSynthesizer(    speech_config=speech_config,
+        audio_config=audio_config)
+    result = speech_synthesizer.speak_text_async(greeting_message).get()
+    if result.reason == speech_sdk.ResultReason.SynthesizingAudioCompleted:
+        print(f"Greeting recorded and saved to {output_file}")
+    else:
+        print("Error recording greeting: {}".format(result.reason))
+    speech_synthesizer = None  # Release the synthesizer so the file is closed
 
 
 # transcribe_messages function
@@ -58,15 +69,32 @@ def transcribe_messages(speech_config):
     print("Transcribing messages...")
     
     messages_folder = 'messages'
-    for file_name in os.listdir(messages_folder):
+    if not os.path.isdir(messages_folder):
+        print(f"Folder '{messages_folder}' not found.")
+        return
+    for file_name in sorted(os.listdir(messages_folder)):
         if file_name.endswith('.wav'):
             print(f"\nTranscribing {file_name}...")
             file_path = os.path.join(messages_folder, file_name)
-            playsound(file_path)
+            # Audio playback skipped (no audio output on the VM)
+            # playsound(file_path)
 
             # Transcribe the audio file
-
-
-
+            audio_config = speech_sdk.audio.AudioConfig(filename=file_path)
+            speech_recognizer = speech_sdk.SpeechRecognizer(
+                speech_config=speech_config,
+                audio_config=audio_config
+            )
+            result = speech_recognizer.recognize_once_async().get()
+            if result.reason == speech_sdk.ResultReason.RecognizedSpeech:
+                print(f"Transcription: {result.text}")
+            elif result.reason == speech_sdk.ResultReason.Canceled:
+                details = result.cancellation_details
+                print(f"Canceled: {details.reason}")
+                print(f"Error details: {details.error_details}")
+            else:
+                print("Error transcribing message: {}".format(result.reason))
+           
+            
 if __name__ == "__main__":
     main()
