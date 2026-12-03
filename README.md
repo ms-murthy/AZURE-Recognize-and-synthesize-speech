@@ -287,8 +287,6 @@ Built as part of a hands-on lab from **K21Academy**. The starter code comes from
 
 ## 👤 Author
 
-**Narasimha Murthy** — AI/ML Engineer
-🔗 LinkedIn: [ms-murthy](https://linkedin.com/in/mmurthy)
-🔗 GitHub: [ms-murthy](https://github.com/ms-murthy)
+**Narasimha Murthy** — AI/ML Engineer: 🔗 [LinkedIn](https://www.linkedin.com/in/mmurthy25) · 💻 [GitHub](https://github.com/ms-murthy)
 
 ⭐ If you found this project useful, consider giving it a star!
